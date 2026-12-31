@@ -1,0 +1,3 @@
+langchain
+psycopg3
+os

@@ -1,0 +1,6 @@
+# ignore the sensitive data in .env
+.env
+
+# ignore these directories since they are not needed for GitHub and are not relevant to the project code
+.venv/
+.idea/
