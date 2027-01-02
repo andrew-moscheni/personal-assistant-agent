@@ -18,27 +18,25 @@ CREATE TABLE IF NOT EXISTS documents(
     doc_binary BYTEA
 );
 
-CREATE TABLE IF NOT EXISTS chunks {
+CREATE TABLE IF NOT EXISTS jobs(
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    company_name VARCHAR(255),
+    role VARCHAR(255),
+    opened_date DATE,
+    deadline DATE
+);
+
+CREATE TABLE IF NOT EXISTS chunks(
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     chunk_position INT NOT NULL,
     chunk_text text NOT NULL,
+    embedding vector(1536),
 
     -- ENSURE ONLY ONE OF EITHER documents OR jobs IS REFERENCED!
     doc_id INT REFERENCES documents(id) ON DELETE CASCADE,
     job_id INT REFERENCES jobs(id) ON DELETE CASCADE,
-    CHECK (doc_id IS NOT NULL)::int + (job_id IS NOT NULL)::int = 1
-}
-
-CREATE TABLE IF NOT EXISTS jobs(
-    job_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    company_name VARCHAR(255),
-    role VARCHAR(255),
-    opened_date DATE,
-    deadline DATE,
-    embeddings FLOAT8[]
+    CHECK ((doc_id IS NOT NULL) <> (job_id IS NOT NULL))
 );
 
--- TODO: figure out how to combine the embeddings when searching for ranked documents
-
 -- Make indices for the embeddings of the jobs to make searching quicker
-CREATE INDEX ON jobs USING ivfflat(embeddings vector_cosine_ops) WITH (lists=100);
+CREATE INDEX ON chunks USING ivfflat(embedding vector_cosine_ops) WITH (lists=100);
